@@ -1,0 +1,8 @@
+
+# Editor
+.vscode/*
+!.vscode/tasks.json
+
+# Build
+build/
+CMakeUserPresets.json

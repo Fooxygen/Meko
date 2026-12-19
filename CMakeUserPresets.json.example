@@ -1,0 +1,17 @@
+{
+    "version": 6,
+    "cmakeMinimumRequired": {
+        "major": 4,
+        "minor": 5,
+        "patch": 0
+    },
+    "configurePresets": [
+        {
+            "name": "riscv-debug-rv64",
+            "inherits": "riscv-debug-rv64-template",
+            "environment": {
+                "RISCV_TOOLCHAIN_DIR": ""
+            }
+        }
+    ]
+}

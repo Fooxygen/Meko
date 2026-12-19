@@ -1,0 +1,51 @@
+
+#   Meko
+#   Copyright (c) 2027 Fooxygen.
+#   Licensed under the MIT License.
+
+cmake_minimum_required(VERSION 4.5)
+
+project(Meko LANGUAGES CXX ASM)
+
+set(MEKO_ARCH_FLAGS
+    -march=rv64imac
+    -mabi=lp64
+    -mcmodel=medany
+)
+
+add_executable(meko.elf
+    src/boot.s
+    src/main.cpp
+)
+
+set_target_properties(meko.elf PROPERTIES
+    CXX_STANDARD 23
+    CXX_STANDARD_REQUIRED ON
+    CXX_EXTENSIONS OFF
+    CXX_SCAN_FOR_MODULES OFF
+    LINKER_LANGUAGE CXX
+    LINK_DEPENDS "${CMAKE_SOURCE_DIR}/linker.ld"
+)
+
+target_compile_options(meko.elf PRIVATE
+    ${MEKO_ARCH_FLAGS}
+    $<$<COMPILE_LANGUAGE:CXX>:-O2>
+    $<$<COMPILE_LANGUAGE:CXX>:-Wall>
+    $<$<COMPILE_LANGUAGE:CXX>:-Wextra>
+    $<$<COMPILE_LANGUAGE:CXX>:-ffreestanding>
+    $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>
+    $<$<COMPILE_LANGUAGE:CXX>:-fno-rtti>
+    $<$<COMPILE_LANGUAGE:CXX>:-fno-stack-protector>
+    $<$<COMPILE_LANGUAGE:CXX>:-fno-asynchronous-unwind-tables>
+    $<$<COMPILE_LANGUAGE:CXX>:-ffunction-sections>
+    $<$<COMPILE_LANGUAGE:CXX>:-fdata-sections>
+)
+
+target_link_options(meko.elf PRIVATE
+    ${MEKO_ARCH_FLAGS}
+    -T "${CMAKE_SOURCE_DIR}/linker.ld"
+    -nostdlib
+    -nostartfiles
+    -Wl,--gc-sections
+    -Wl,-Map=${CMAKE_BINARY_DIR}/meko.map
+)
