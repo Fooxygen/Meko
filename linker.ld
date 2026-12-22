@@ -30,5 +30,5 @@ SECTIONS {
         __bss_end = .;
     } > RAM
 
-    __stack_top = ORIGIN(RAM) + LENGTH(RAM);
+    __stack_bottom = ORIGIN(RAM) + LENGTH(RAM);
 }

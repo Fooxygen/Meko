@@ -8,13 +8,14 @@ cmake_minimum_required(VERSION 4.5)
 project(Meko LANGUAGES CXX ASM)
 
 set(MEKO_ARCH_FLAGS
-    -march=rv64imac
+    -march=rv64imac_zicsr
     -mabi=lp64
     -mcmodel=medany
 )
 
 add_executable(meko.elf
     src/boot.s
+    src/trap.s
     src/main.cpp
 )
 
