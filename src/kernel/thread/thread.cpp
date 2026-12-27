@@ -5,44 +5,49 @@
 
 #include <cstdint>
 
-#include "kernel/thread.hpp"
+#include "kernel/thread/thread.hpp"
 
 namespace kernel {
 
     namespace {
-        ThreadScheduler thread_scheduler;
+        thread_scheduler thread_scheduler_instance;
     }
 
-    // ThreadScheduler
+    // thread_scheduler
 
-    ThreadScheduler& ThreadScheduler::Get() { return thread_scheduler; }
+    thread_scheduler&  thread_scheduler::get() { return thread_scheduler_instance; }
 
-    Thread*          ThreadScheduler::Create(void (*entry)()) {
-        if (threads_cnt >= Thread::Cnt_Max) return nullptr;
+    thread*            thread_scheduler::create(void (*entry)()) {
+        if (threads_cnt >= thread::kCntMax) return nullptr;
         auto* thread = &threads[threads_cnt];
         
         // Trap
-        auto* trap_frame = reinterpret_cast<arch::TrapFrame*>(
-            threads_stack[threads_cnt] + Thread::Stack_Size - sizeof(arch::TrapFrame)
+        auto* trap_frame = reinterpret_cast<arch::trap_frame*>(
+            threads_stack[threads_cnt] + thread::kStackSize - sizeof(arch::trap_frame)
         );
         *trap_frame          = {};
         trap_frame->mepc_    = reinterpret_cast<uint64_t>(entry);
         trap_frame->mstatus_ = 0b1'1000'0000'0000;      // set MPP to M-mode so that it can return to this mode after trap returns
         thread->trap_frame_  = trap_frame;
         
-        // State
-        thread->state_      = Thread::State::Ready;
+        // Status
+        thread->status_      = thread::status::ready;
 
         threads_cnt++;
         return thread;
     }
 
-    arch::TrapFrame* ThreadScheduler::Schedule(arch::TrapFrame* frame) {
+    arch::trap_frame*  thread_scheduler::schedule(arch::trap_frame* frame) {
         if (threads_cur) {
+            // Recording for current thread
             threads_cur->trap_frame_ = frame;
-            threads_cur->state_ = Thread::State::Ready;
+
+            if (threads_cur->status_ == thread::status::running) {
+                threads_cur->status_ = thread::status::ready;
+            }
         }
 
+        // Find
         for (uint32_t i = 0; i < threads_cnt; i++) {
             uint32_t next_idx = threads_cur
                 ? ((uint32_t)(threads_cur - threads) + 1 + i) % threads_cnt
@@ -50,17 +55,16 @@ namespace kernel {
             auto* next = &threads[next_idx];
             if (next == threads_cur) continue;
 
-            // Update
-            if (next->state_ == Thread::State::Ready) {
-                next->state_ = Thread::State::Running;
+            if (next->status_ == thread::status::ready) {
+                next->status_ = thread::status::running;
                 threads_cur = next;
                 return next->trap_frame_;
             }
         }
 
-        // Failed to find any schedulable thread
+        // Failed to find
         if (threads_cur) {
-            threads_cur->state_ = Thread::State::Running;
+            threads_cur->status_ = thread::status::running;
         }
         return frame;
     }

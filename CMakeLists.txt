@@ -18,9 +18,12 @@ add_executable(meko.elf
     src/arch/trap/trap.s
     src/arch/thread/thread.s
 
-    src/kernel/thread.cpp
+    src/kernel/thread/thread.cpp
+    src/kernel/trap/trap.cpp
 
-    src/lib/memory.cpp
+    src/driver/uart/uart.cpp
+
+    src/lib/support/memory.cpp
 
     src/main.cpp
 )

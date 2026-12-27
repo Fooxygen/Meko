@@ -9,7 +9,7 @@
 
 namespace arch {
 
-    struct TrapFrame {
+    struct trap_frame {
         uint64_t mepc_;     // mepc,    0
         uint64_t mstatus_;  // mstatus, 8
 
@@ -44,5 +44,5 @@ namespace arch {
         uint64_t t5_;
         uint64_t t6_;       // x31,     248
     };
-    static_assert(sizeof(TrapFrame) == 256);
+    static_assert(sizeof(trap_frame) == 256);
 }

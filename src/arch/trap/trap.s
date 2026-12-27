@@ -8,7 +8,6 @@
 
 .balign 4
 trap_entry:
-    # Store Regs to Trap Frame
     addi    sp, sp, -256
 
     sd      ra,      16(sp)     # x1
@@ -42,7 +41,7 @@ trap_entry:
     sd      t5,     240(sp)
     sd      t6,     248(sp)     # x31
 
-    csrr    t0, mepc
+    csrr    t0, mepc            # save mepc
     sd      t0, 0(sp)
 
     csrr    t0, mstatus
@@ -53,7 +52,7 @@ trap_entry:
     call    trap_handler
     mv      sp, a0
 
-    ld      t0, 0(sp)
+    ld      t0, 0(sp)           # restore mepc
     csrw    mepc, t0
 
     ld      t0, 8(sp)

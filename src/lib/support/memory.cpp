@@ -6,10 +6,11 @@
 #include <cstddef>
 #include <cstdint>
 
-extern "C" void* memset(void* dst, int c, size_t n) {
-    auto* p = static_cast<volatile uint8_t*>(dst);
+extern "C"
+void* memset(void* dst, int c, size_t n) {
+    auto* p = (volatile uint8_t*)(dst);
     while (n--) {
-        *p++ = static_cast<uint8_t>(c);
+        *p++ = (uint8_t)(c);
     }
     return dst;
 }

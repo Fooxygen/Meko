@@ -6,69 +6,38 @@
 #include <cstdint>
 
 #include "arch/trap/trap.hpp"
-#include "kernel/thread.hpp"
-
-namespace {
-    constexpr uintptr_t Meko_UART_Base = 0x10000000;
-
-    void putchar(char c) {
-        auto uart = reinterpret_cast<volatile uint8_t*>(Meko_UART_Base);
-        while((uart[5] & 0b00100000) == 0) {}   // busy
-        uart[0] = (uint8_t)c;
-    }
-}
-
-extern "C"
-arch::TrapFrame* trap_handler(uintptr_t cause, arch::TrapFrame* frame) {
-    // Ecall in M-mode
-    if (cause == 11) {
-        frame->mepc_ += 4;
-        return kernel::ThreadScheduler::Get().Schedule(frame);
-    }
-
-    // Other
-    else {
-        putchar('E');
-        putchar((char)('0' + (cause & 0b1111)));
-        putchar('\n');
-        
-        // Handle 16-bit compression instructions
-        auto      epc_half = *reinterpret_cast<const volatile uint16_t*>(frame->mepc_);
-        uintptr_t epc_len  = ((epc_half & 0b11) == 0b11) ? 4 : 2;
-        frame->mepc_ += epc_len;
-        return frame;
-    }
-}
+#include "kernel/thread/thread.hpp"
+#include "driver/uart/uart.hpp"
 
 extern "C" [[noreturn]]
-void ThreadA() {
+void thread_A() {
     for (uint32_t i = 0; i < 5; ++i) {
-        putchar('A');
-        kernel::ThreadScheduler::Get().Yield();
+        driver::uart_putchar('A');
+        kernel::thread_scheduler::get().yield();
     }
     for (;;) {}
 }
 
 extern "C" [[noreturn]]
-void ThreadB() {
+void thread_B() {
     for (uint32_t i = 0; i < 5; ++i) {
-        putchar('B');
-        kernel::ThreadScheduler::Get().Yield();
+        driver::uart_putchar('B');
+        kernel::thread_scheduler::get().yield();
     }
     for (;;) {}
 }
 
 extern "C" [[noreturn]]
 void main() {
-    putchar('M');
-    putchar('e');
-    putchar('k');
-    putchar('o');
-    putchar('\n');
+    driver::uart_putchar('M');
+    driver::uart_putchar('e');
+    driver::uart_putchar('k');
+    driver::uart_putchar('o');
+    driver::uart_putchar('\n');
 
-    kernel::ThreadScheduler::Get().Create(ThreadA);
-    kernel::ThreadScheduler::Get().Create(ThreadB);
-    kernel::ThreadScheduler::Get().Yield();
+    kernel::thread_scheduler::get().create(thread_A);
+    kernel::thread_scheduler::get().create(thread_B);
+    kernel::thread_scheduler::get().yield();
 
     for (;;) {}
 }
