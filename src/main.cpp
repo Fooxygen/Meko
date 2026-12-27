@@ -9,22 +9,20 @@
 #include "kernel/thread/thread.hpp"
 #include "driver/uart/uart.hpp"
 
-extern "C" [[noreturn]]
+extern "C"
 void thread_A() {
     for (uint32_t i = 0; i < 5; ++i) {
         driver::uart_putchar('A');
         kernel::thread_scheduler::get().yield();
     }
-    for (;;) {}
 }
 
-extern "C" [[noreturn]]
+extern "C"
 void thread_B() {
     for (uint32_t i = 0; i < 5; ++i) {
         driver::uart_putchar('B');
         kernel::thread_scheduler::get().yield();
     }
-    for (;;) {}
 }
 
 extern "C" [[noreturn]]

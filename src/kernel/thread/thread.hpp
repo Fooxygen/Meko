@@ -12,6 +12,9 @@
 
 namespace kernel {
 
+    [[noreturn]]
+    void thread_exit();
+
     struct thread {
         static constexpr uint32_t kCntMax    = 2;
         static constexpr uint32_t kStackSize = 4096;
@@ -36,8 +39,11 @@ namespace kernel {
 
     public:
         thread*           create(void (*entry)());
-
-        void              yield() { arch::arch_yield(); }
         arch::trap_frame* schedule(arch::trap_frame* trap_frame);
+
+        void              yield() {
+            arch::arch_yield();
+        }
+        void              kill();
     };
 }
