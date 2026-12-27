@@ -14,8 +14,14 @@ set(MEKO_ARCH_FLAGS
 )
 
 add_executable(meko.elf
-    src/boot.s
-    src/trap.s
+    src/arch/boot.s
+    src/arch/trap/trap.s
+    src/arch/thread/thread.s
+
+    src/kernel/thread.cpp
+
+    src/lib/memory.cpp
+
     src/main.cpp
 )
 
@@ -27,6 +33,8 @@ set_target_properties(meko.elf PROPERTIES
     LINKER_LANGUAGE CXX
     LINK_DEPENDS "${CMAKE_SOURCE_DIR}/linker.ld"
 )
+
+target_include_directories(meko.elf PRIVATE ${CMAKE_SOURCE_DIR}/src)
 
 target_compile_options(meko.elf PRIVATE
     ${MEKO_ARCH_FLAGS}
@@ -49,4 +57,5 @@ target_link_options(meko.elf PRIVATE
     -nostartfiles
     -Wl,--gc-sections
     -Wl,-Map=${CMAKE_BINARY_DIR}/meko.map
+    -Wl,--no-warn-rwx-segments
 )
