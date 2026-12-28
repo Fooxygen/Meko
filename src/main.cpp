@@ -5,23 +5,22 @@
 
 #include <cstdint>
 
+#include "arch/timer/timer.hpp"
 #include "arch/trap/trap.hpp"
 #include "kernel/thread/thread.hpp"
 #include "driver/uart/uart.hpp"
 
 extern "C"
 void thread_A() {
-    for (uint32_t i = 0; i < 5; ++i) {
+    for (;;) {
         driver::uart_putchar('A');
-        kernel::thread_scheduler::get().yield();
     }
 }
 
 extern "C"
 void thread_B() {
-    for (uint32_t i = 0; i < 5; ++i) {
+    for (;;) {
         driver::uart_putchar('B');
-        kernel::thread_scheduler::get().yield();
     }
 }
 
@@ -35,6 +34,10 @@ void main() {
 
     kernel::thread_scheduler::get().create(thread_A);
     kernel::thread_scheduler::get().create(thread_B);
+
+    arch::timer_arm(kernel::thread_scheduler::kTimeSlice);
+    arch::timer_interrupt_enable();
+
     kernel::thread_scheduler::get().yield();
 
     for (;;) {}

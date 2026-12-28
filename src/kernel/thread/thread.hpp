@@ -7,7 +7,6 @@
 
 #include <cstdint>
 
-#include "arch/thread/asm.hpp"
 #include "arch/trap/trap.hpp"
 
 namespace kernel {
@@ -28,11 +27,14 @@ namespace kernel {
     };
 
     class  thread_scheduler {
+    public:
+        static constexpr uint64_t kTimeSlice = 50000;
+
     private:
-        thread              threads[thread::kCntMax];
-        thread*             threads_cur;
-        uint32_t            threads_cnt;
-        alignas(16) uint8_t threads_stack[thread::kCntMax][thread::kStackSize];
+        thread              threads_[thread::kCntMax];
+        thread*             threads_cur_;
+        uint32_t            threads_cnt_;
+        alignas(16) uint8_t threads_stack_[thread::kCntMax][thread::kStackSize];
 
     public:
         static thread_scheduler& get();
@@ -41,9 +43,9 @@ namespace kernel {
         thread*           create(void (*entry)());
         arch::trap_frame* schedule(arch::trap_frame* trap_frame);
 
-        void              yield() {
-            arch::arch_yield();
+        void yield() {
+            arch::trap_ecall();
         }
-        void              kill();
+        void kill();
     };
 }

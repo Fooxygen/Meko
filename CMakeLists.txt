@@ -15,8 +15,9 @@ set(MEKO_ARCH_FLAGS
 
 add_executable(meko.elf
     src/arch/boot.s
+    src/arch/timer/timer.cpp
+    src/arch/timer/timer.s
     src/arch/trap/trap.s
-    src/arch/thread/thread.s
 
     src/kernel/thread/thread.cpp
     src/kernel/trap/trap.cpp

@@ -4,7 +4,12 @@
 #   Licensed under the MIT License.
 
 .section .text
+.global trap_ecall
 .global trap_entry
+
+trap_ecall:
+    ecall
+    ret
 
 .balign 4
 trap_entry:

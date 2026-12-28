@@ -9,6 +9,14 @@
 
 namespace arch {
 
+    constexpr uintptr_t kTrapCauseInterrupt = uintptr_t{1} << 63;
+    constexpr uintptr_t kTrapCauseTimer     = kTrapCauseInterrupt | 7;
+    constexpr uintptr_t kTrapCauseEcall     = 11;
+
+    extern "C" {
+        void trap_ecall();
+    }
+
     struct trap_frame {
         uint64_t mepc_;     // mepc,    0
         uint64_t mstatus_;  // mstatus, 8
