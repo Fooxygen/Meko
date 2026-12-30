@@ -5,9 +5,14 @@
 
 .section .text
 .global timer_interrupt_enable
+.global timer_set
 
 timer_interrupt_enable:
-    li      t0, (1 << 7)
-    csrs    mie, t0             # allow interrupts from timer
-    csrsi   mstatus, (1 << 3)   # allow global interrupts
+    li      t0, (1 << 5) | (1 << 1)     # set stie|ssie to enable timer and software interrupts
+    csrs    sie, t0
+    csrsi   sstatus, (1 << 1)           # set spie      to enable global interrupt
+    ret
+
+timer_set:
+    csrw    stimecmp, a0
     ret

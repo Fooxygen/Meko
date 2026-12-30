@@ -12,6 +12,6 @@ namespace arch {
     }
 
     void     timer_arm(uint64_t ticks) {
-        *reinterpret_cast<volatile uint64_t*>(kMTimeCmpAddr) = timer_now() + ticks;
+        timer_set(timer_now() + ticks);
     }
 }

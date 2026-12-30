@@ -4,11 +4,16 @@
 #   Licensed under the MIT License.
 
 .section .text
-.global trap_ecall
+.global trap_interrupt_soft_set
+.global trap_interrupt_soft_clear
 .global trap_entry
 
-trap_ecall:
-    ecall
+trap_interrupt_soft_set:
+    csrsi   sip, (1 << 1)       # set ssip as 1
+    ret
+
+trap_interrupt_soft_clear:
+    csrci   sip, (1 << 1)
     ret
 
 .balign 4
@@ -46,22 +51,22 @@ trap_entry:
     sd      t5,     240(sp)
     sd      t6,     248(sp)     # x31
 
-    csrr    t0, mepc            # save mepc
+    csrr    t0, sepc            # save sepc
     sd      t0, 0(sp)
 
-    csrr    t0, mstatus
+    csrr    t0, sstatus
     sd      t0, 8(sp)
 
-    csrr    a0, mcause
+    csrr    a0, scause
     mv      a1, sp
     call    trap_handler
     mv      sp, a0
 
-    ld      t0, 0(sp)           # restore mepc
-    csrw    mepc, t0
+    ld      t0, 0(sp)           # restore sepc
+    csrw    sepc, t0
 
     ld      t0, 8(sp)
-    csrw    mstatus, t0
+    csrw    sstatus, t0
 
     ld      ra,  16(sp)
     ld      gp,  24(sp)
@@ -95,4 +100,4 @@ trap_entry:
     ld      t6, 248(sp)
 
     addi    sp, sp, 256
-    mret
+    sret

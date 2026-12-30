@@ -32,11 +32,11 @@ namespace kernel {
         );
         *trap_frame  = {};
         {
-            // Start Entry
-            trap_frame->mepc_ = reinterpret_cast<uint64_t>(entry);
+            // Entry
+            trap_frame->sepc_ = reinterpret_cast<uint64_t>(entry);
 
-            // Stay in M-mode after mret
-            trap_frame->mstatus_ = 0b1'1000'1000'0000;
+            // Stay in S-mode after sret
+            trap_frame->sstatus_ = 0b1'0010'0000;
 
             // Return Entry
             trap_frame->ra_ = reinterpret_cast<uint64_t>(thread_exit);

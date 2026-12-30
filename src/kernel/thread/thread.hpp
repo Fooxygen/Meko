@@ -44,7 +44,7 @@ namespace kernel {
         arch::trap_frame* schedule(arch::trap_frame* trap_frame);
 
         void yield() {
-            arch::trap_ecall();
+            arch::trap_interrupt_soft_set();
         }
         void kill();
     };

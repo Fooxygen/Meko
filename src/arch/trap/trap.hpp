@@ -9,17 +9,18 @@
 
 namespace arch {
 
-    constexpr uintptr_t kTrapCauseInterrupt = uintptr_t{1} << 63;
-    constexpr uintptr_t kTrapCauseTimer     = kTrapCauseInterrupt | 7;
-    constexpr uintptr_t kTrapCauseEcall     = 11;
+    constexpr uintptr_t kTrapCauseInterrupt      = uintptr_t{1} << 63;
+    constexpr uintptr_t kTrapCauseInterruptTimer = kTrapCauseInterrupt | 5;
+    constexpr uintptr_t kTrapCauseInterruptSoft  = kTrapCauseInterrupt | 1;
 
     extern "C" {
-        void trap_ecall();
+        void trap_interrupt_soft_set();
+        void trap_interrupt_soft_clear();
     }
 
     struct trap_frame {
-        uint64_t mepc_;     // mepc,    0
-        uint64_t mstatus_;  // mstatus, 8
+        uint64_t sepc_;     // sepc,    0
+        uint64_t sstatus_;  // sstatus, 8
 
         uint64_t ra_;       // x1,      16
         uint64_t gp_;       // x3,      24

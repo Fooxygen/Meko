@@ -13,15 +13,15 @@ namespace kernel {
  
     arch::trap_frame* trap_handler(uintptr_t cause, arch::trap_frame* frame) {
         switch (cause) {
-            // Timer
-            case arch::kTrapCauseTimer: {
+            // Timer Interrupt
+            case arch::kTrapCauseInterruptTimer: {
                 arch::timer_arm(kernel::thread_scheduler::kTimeSlice);
                 return kernel::thread_scheduler::get().schedule(frame);
             }
 
-            // Ecall in M-mode
-            case arch::kTrapCauseEcall: {
-                frame->mepc_ += 4;
+            // Software Interrupt
+            case arch::kTrapCauseInterruptSoft: {
+                arch::trap_interrupt_soft_clear();
                 return kernel::thread_scheduler::get().schedule(frame);
             }
 
@@ -31,9 +31,9 @@ namespace kernel {
                 driver::uart_putchar('\n');
                 
                 // Handle 16-bit compression instructions
-                auto      epc_half = *reinterpret_cast<const volatile uint16_t*>(frame->mepc_);
+                auto      epc_half = *reinterpret_cast<const volatile uint16_t*>(frame->sepc_);
                 uintptr_t epc_len  = ((epc_half & 0b11) == 0b11) ? 4 : 2;
-                frame->mepc_ += epc_len;
+                frame->sepc_ += epc_len;
                 return frame;
             }
         }

@@ -9,11 +9,11 @@
 
 namespace arch {
 
-    constexpr uintptr_t kMTimeAddr    = 0x0200bff8;
-    constexpr uintptr_t kMTimeCmpAddr = 0x02004000;
+    constexpr uintptr_t kMTimeAddr = 0x0200bff8;
 
     extern "C" {
         void timer_interrupt_enable();
+        void timer_set(uint64_t);
     }
 
     uint64_t timer_now();
