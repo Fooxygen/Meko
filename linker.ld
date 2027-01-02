@@ -25,10 +25,12 @@ SECTIONS {
     } > RAM
 
     .bss (NOLOAD) : {
-        __bss_start = .;
+        __bss_begin = .;
         *(.bss .bss.* .sbss .sbss.*)
         __bss_end = .;
     } > RAM
 
+    __ram_begin    = ORIGIN(RAM);
+    __ram_end      = ORIGIN(RAM) + LENGTH(RAM);
     __stack_bottom = ORIGIN(RAM) + LENGTH(RAM);
 }

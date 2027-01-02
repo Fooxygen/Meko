@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 
 #include "arch/trap/trap.hpp"
 
@@ -40,8 +41,8 @@ namespace kernel {
         static thread_scheduler& get();
 
     public:
-        thread*           create(void (*entry)());
-        arch::trap_frame* schedule(arch::trap_frame* trap_frame);
+        std::optional<thread*> create(void (*entry)());
+        arch::trap_frame*      schedule(arch::trap_frame* trap_frame);
 
         void yield() {
             arch::trap_interrupt_soft_set();

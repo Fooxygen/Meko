@@ -4,6 +4,7 @@
 //  Licensed under the MIT License.
 
 #include <cstdint>
+#include <optional>
 
 #include "kernel/thread/thread.hpp"
 
@@ -20,10 +21,16 @@ namespace kernel {
 
     // thread_scheduler
 
-    thread_scheduler&  thread_scheduler::get() { return thread_scheduler_instance; }
+    thread_scheduler& 
+            thread_scheduler::get()
+    {
+        return thread_scheduler_instance;
+    }
 
-    thread*            thread_scheduler::create(void (*entry)()) {
-        if (threads_cnt_ >= thread::kCntMax) return nullptr;
+    std::optional<thread*>
+            thread_scheduler::create(void (*entry)())
+    {
+        if (threads_cnt_ >= thread::kCntMax) return std::nullopt;
         auto* new_thread = &threads_[threads_cnt_];
 
         // Trap
@@ -50,7 +57,9 @@ namespace kernel {
         return new_thread;
     }
 
-    arch::trap_frame*  thread_scheduler::schedule(arch::trap_frame* frame) {
+    arch::trap_frame*
+            thread_scheduler::schedule(arch::trap_frame* frame)
+    {
         if (threads_cur_) {
             // Recording for current thread
             threads_cur_->trap_frame_ = frame;
@@ -84,7 +93,7 @@ namespace kernel {
         return frame;
     }
 
-    void               thread_scheduler::kill() {
+    void    thread_scheduler::kill() {
         if (threads_cur_) {
             threads_cur_->status_ = thread::status::dead;
         }

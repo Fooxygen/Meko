@@ -8,7 +8,7 @@
 
 _start:
     la      sp, __stack_bottom
-    la      t0, __bss_start
+    la      t0, __bss_begin
     la      t1, __bss_end
 
 .Lbss_clear:

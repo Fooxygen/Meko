@@ -6,11 +6,13 @@
 #include <cstddef>
 #include <cstdint>
 
-extern "C"
-void* memset(void* dst, int c, size_t n) {
-    auto* p = (volatile uint8_t*)(dst);
-    while (n--) {
-        *p++ = (uint8_t)(c);
+extern "C" {
+
+    void* memset(void* dst, int c, size_t n) {
+        auto* p = (volatile uint8_t*)(dst);
+        while (n--) {
+            *p++ = (uint8_t)(c);
+        }
+        return dst;
     }
-    return dst;
 }

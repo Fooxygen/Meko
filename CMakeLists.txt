@@ -15,10 +15,13 @@ set(MEKO_ARCH_FLAGS
 
 add_executable(meko.elf
     src/arch/boot.s
+    src/arch/memory/page/page.s
     src/arch/timer/timer.cpp
     src/arch/timer/timer.s
     src/arch/trap/trap.s
 
+    src/kernel/memory/page/page_allocator.cpp
+    src/kernel/memory/page/page_table.cpp
     src/kernel/thread/thread.cpp
     src/kernel/trap/trap.cpp
 
